@@ -1,0 +1,553 @@
+{
+  "generated_at_ms": 1795683069000,
+  "expected_flagged_ids": [
+    "1008",
+    "1009",
+    "1010",
+    "1011",
+    "1012",
+    "1013",
+    "1014",
+    "1015",
+    "1016",
+    "1017",
+    "1018",
+    "1019",
+    "1020",
+    "1021",
+    "1022",
+    "1023",
+    "1024",
+    "1025",
+    "1026",
+    "1027",
+    "1028"
+  ],
+  "expected_counts": {
+    "missing_amount": 8,
+    "missing_close_date": 6,
+    "overdue_close_date": 3,
+    "missing_next_step": 7,
+    "stale": 6
+  },
+  "results": [
+    {
+      "id": "1001",
+      "properties": {
+        "dealname": "Acme Analytics \u2013 Growth",
+        "dealstage": "discovery",
+        "createdate": "2026-10-07T08:51:09.000Z",
+        "closedate": "2027-01-20T08:51:09.000Z",
+        "last_touch_date": "2026-11-20",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Annual",
+        "seats": "15",
+        "amount": "360000",
+        "hs_next_step": "Demo with their SDR team",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1002",
+      "properties": {
+        "dealname": "Quillstack \u2013 Starter",
+        "dealstage": "discovery",
+        "createdate": "2026-10-04T08:51:09.000Z",
+        "closedate": "2027-01-03T08:51:09.000Z",
+        "last_touch_date": "2026-11-22",
+        "seed_batch": "demo",
+        "plan_tier": "Starter",
+        "billing_cycle": "Monthly",
+        "seats": "5",
+        "amount": "90000",
+        "hs_next_step": "Demo for founder",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1003",
+      "properties": {
+        "dealname": "Lumen Ledger \u2013 Growth",
+        "dealstage": "negotiation",
+        "createdate": "2026-11-01T08:51:09.000Z",
+        "closedate": "2027-01-23T08:51:09.000Z",
+        "last_touch_date": "2026-11-24",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Annual",
+        "seats": "15",
+        "amount": "360000",
+        "hs_next_step": "Send order form",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1004",
+      "properties": {
+        "dealname": "Orbit HR \u2013 Custom",
+        "dealstage": "negotiation",
+        "createdate": "2026-09-08T08:51:09.000Z",
+        "closedate": "2026-12-27T08:51:09.000Z",
+        "last_touch_date": "2026-11-22",
+        "seed_batch": "demo",
+        "seats": "25",
+        "amount": "900000",
+        "hs_next_step": "Legal review of MSA",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1005",
+      "properties": {
+        "dealname": "Northwind AI \u2013 Enterprise",
+        "dealstage": "proposal_sent",
+        "createdate": "2026-10-19T08:51:09.000Z",
+        "closedate": "2026-12-11T08:51:09.000Z",
+        "last_touch_date": "2026-11-20",
+        "seed_batch": "demo",
+        "plan_tier": "Enterprise",
+        "billing_cycle": "Annual",
+        "seats": "67",
+        "amount": "965000",
+        "hs_next_step": "Run pilot on their ICP list",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1006",
+      "properties": {
+        "dealname": "Meridian Stack \u2013 Growth",
+        "dealstage": "proposal_sent",
+        "createdate": "2026-09-29T08:51:09.000Z",
+        "closedate": "2026-12-08T08:51:09.000Z",
+        "last_touch_date": "2026-11-19",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Annual",
+        "seats": "21",
+        "amount": "250000",
+        "hs_next_step": "Run pilot on their ICP list",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1007",
+      "properties": {
+        "dealname": "Ferngrid \u2013 Starter",
+        "dealstage": "new_lead",
+        "createdate": "2026-09-14T08:51:09.000Z",
+        "closedate": "2026-12-11T08:51:09.000Z",
+        "last_touch_date": "2026-11-22",
+        "seed_batch": "demo",
+        "plan_tier": "Starter",
+        "billing_cycle": "Monthly",
+        "seats": "3",
+        "amount": "130000",
+        "hs_next_step": "Qualify on intro call",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1008",
+      "properties": {
+        "dealname": "Northwind AI \u2013 Growth #1",
+        "dealstage": "new_lead",
+        "createdate": "2026-09-25T08:51:09.000Z",
+        "closedate": "2026-12-11T08:51:09.000Z",
+        "last_touch_date": "2026-11-23",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Monthly",
+        "seats": "12",
+        "hs_next_step": "Intro to their RevOps lead",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1009",
+      "properties": {
+        "dealname": "Nimbus Ops \u2013 Starter #2",
+        "dealstage": "discovery",
+        "createdate": "2026-10-12T08:51:09.000Z",
+        "last_touch_date": "2026-11-21",
+        "seed_batch": "demo",
+        "plan_tier": "Starter",
+        "billing_cycle": "Annual",
+        "seats": "5",
+        "hs_next_step": "Run pilot on their ICP list",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1010",
+      "properties": {
+        "dealname": "Ferngrid \u2013 Growth #3",
+        "dealstage": "proposal_sent",
+        "createdate": "2026-10-12T08:51:09.000Z",
+        "closedate": "2027-01-04T08:51:09.000Z",
+        "last_touch_date": "2026-11-20",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Monthly",
+        "seats": "12",
+        "hs_next_step": "Intro to their RevOps lead",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1011",
+      "properties": {
+        "dealname": "Tidewell Data \u2013 Growth #4",
+        "dealstage": "negotiation",
+        "createdate": "2026-10-03T08:51:09.000Z",
+        "closedate": "2026-12-08T08:51:09.000Z",
+        "last_touch_date": "2026-11-21",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Monthly",
+        "seats": "20",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1012",
+      "properties": {
+        "dealname": "Paperkite \u2013 Enterprise #5",
+        "dealstage": "new_lead",
+        "createdate": "2026-10-05T08:51:09.000Z",
+        "closedate": "2027-01-16T08:51:09.000Z",
+        "last_touch_date": "2026-11-19",
+        "seed_batch": "demo",
+        "plan_tier": "Enterprise",
+        "billing_cycle": "Monthly",
+        "seats": "48",
+        "hs_next_step": "Run pilot on their ICP list",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1013",
+      "properties": {
+        "dealname": "Sutra Billing \u2013 Enterprise #6",
+        "dealstage": "discovery",
+        "createdate": "2026-09-29T08:51:09.000Z",
+        "closedate": "2026-12-14T08:51:09.000Z",
+        "last_touch_date": "2026-10-04",
+        "seed_batch": "demo",
+        "plan_tier": "Enterprise",
+        "billing_cycle": "Annual",
+        "seats": "122",
+        "hs_next_step": "Share pricing for 20 seats",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1014",
+      "properties": {
+        "dealname": "Dhruv Metrics \u2013 Growth #7",
+        "dealstage": "proposal_sent",
+        "createdate": "2026-10-15T08:51:09.000Z",
+        "closedate": "2027-01-07T08:51:09.000Z",
+        "last_touch_date": "2026-11-19",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Annual",
+        "seats": "22",
+        "hs_next_step": "Intro to their RevOps lead",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1015",
+      "properties": {
+        "dealname": "Indus Signal \u2013 Starter #8",
+        "dealstage": "negotiation",
+        "createdate": "2026-09-08T08:51:09.000Z",
+        "last_touch_date": "2026-11-25",
+        "seed_batch": "demo",
+        "plan_tier": "Starter",
+        "billing_cycle": "Monthly",
+        "seats": "3",
+        "hs_next_step": "Share pricing for 20 seats",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1016",
+      "properties": {
+        "dealname": "Cobaltine \u2013 Enterprise #9",
+        "dealstage": "new_lead",
+        "createdate": "2026-10-31T08:51:09.000Z",
+        "last_touch_date": "2026-11-25",
+        "seed_batch": "demo",
+        "plan_tier": "Enterprise",
+        "billing_cycle": "Annual",
+        "seats": "116",
+        "amount": "1200000",
+        "hs_next_step": "Confirm budget owner",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1017",
+      "properties": {
+        "dealname": "Meridian Stack \u2013 Growth #10",
+        "dealstage": "discovery",
+        "createdate": "2026-09-07T08:51:09.000Z",
+        "last_touch_date": "2026-11-19",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Annual",
+        "seats": "13",
+        "amount": "380000",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1018",
+      "properties": {
+        "dealname": "Saffron Desk \u2013 Starter #11",
+        "dealstage": "proposal_sent",
+        "createdate": "2026-09-24T08:51:09.000Z",
+        "last_touch_date": "2026-11-23",
+        "seed_batch": "demo",
+        "plan_tier": "Starter",
+        "billing_cycle": "Monthly",
+        "seats": "7",
+        "amount": "95000",
+        "hs_next_step": "Book technical deep-dive",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1019",
+      "properties": {
+        "dealname": "Northwind AI \u2013 Growth #12",
+        "dealstage": "negotiation",
+        "createdate": "2026-08-31T08:51:09.000Z",
+        "last_touch_date": "2026-09-28",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Monthly",
+        "seats": "15",
+        "amount": "395000",
+        "hs_next_step": "Run pilot on their ICP list",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1020",
+      "properties": {
+        "dealname": "Nimbus Ops \u2013 Growth #13",
+        "dealstage": "new_lead",
+        "createdate": "2026-10-22T08:51:09.000Z",
+        "closedate": "2026-11-19T08:51:09.000Z",
+        "last_touch_date": "2026-11-19",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Monthly",
+        "seats": "17",
+        "amount": "360000",
+        "hs_next_step": "Intro to their RevOps lead",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1021",
+      "properties": {
+        "dealname": "Ferngrid \u2013 Growth #14",
+        "dealstage": "discovery",
+        "createdate": "2026-09-29T08:51:09.000Z",
+        "closedate": "2026-11-15T08:51:09.000Z",
+        "last_touch_date": "2026-11-20",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Monthly",
+        "seats": "25",
+        "amount": "265000",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1022",
+      "properties": {
+        "dealname": "Tidewell Data \u2013 Growth #15",
+        "dealstage": "proposal_sent",
+        "createdate": "2026-09-05T08:51:09.000Z",
+        "closedate": "2026-11-14T08:51:09.000Z",
+        "last_touch_date": "2026-11-23",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Annual",
+        "seats": "22",
+        "amount": "365000",
+        "hs_next_step": "Legal review of MSA",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1023",
+      "properties": {
+        "dealname": "Paperkite \u2013 Starter #16",
+        "dealstage": "negotiation",
+        "createdate": "2026-10-04T08:51:09.000Z",
+        "closedate": "2026-12-06T08:51:09.000Z",
+        "last_touch_date": "2026-11-25",
+        "seed_batch": "demo",
+        "plan_tier": "Starter",
+        "billing_cycle": "Monthly",
+        "seats": "3",
+        "amount": "105000",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1024",
+      "properties": {
+        "dealname": "Sutra Billing \u2013 Starter #17",
+        "dealstage": "new_lead",
+        "createdate": "2026-09-20T08:51:09.000Z",
+        "closedate": "2026-12-10T08:51:09.000Z",
+        "last_touch_date": "2026-10-19",
+        "seed_batch": "demo",
+        "plan_tier": "Starter",
+        "billing_cycle": "Monthly",
+        "seats": "3",
+        "amount": "90000",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1025",
+      "properties": {
+        "dealname": "Dhruv Metrics \u2013 Enterprise #18",
+        "dealstage": "discovery",
+        "createdate": "2026-09-02T08:51:09.000Z",
+        "closedate": "2026-12-21T08:51:09.000Z",
+        "last_touch_date": "2026-11-19",
+        "seed_batch": "demo",
+        "plan_tier": "Enterprise",
+        "billing_cycle": "Monthly",
+        "seats": "109",
+        "amount": "1025000",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1026",
+      "properties": {
+        "dealname": "Indus Signal \u2013 Enterprise #19",
+        "dealstage": "demo_done",
+        "createdate": "2026-09-07T08:51:09.000Z",
+        "closedate": "2026-12-28T08:51:09.000Z",
+        "last_touch_date": "2026-10-14",
+        "seed_batch": "demo",
+        "plan_tier": "Enterprise",
+        "billing_cycle": "Monthly",
+        "seats": "52",
+        "amount": "1000000",
+        "autopilot_followup_at": "2026-11-06T08:51:09.000Z",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1027",
+      "properties": {
+        "dealname": "Cobaltine \u2013 Enterprise #20",
+        "dealstage": "negotiation",
+        "createdate": "2026-10-25T08:51:09.000Z",
+        "closedate": "2026-12-31T08:51:09.000Z",
+        "last_touch_date": "2026-10-02",
+        "seed_batch": "demo",
+        "plan_tier": "Enterprise",
+        "billing_cycle": "Monthly",
+        "seats": "133",
+        "amount": "1705000",
+        "hs_next_step": "Book technical deep-dive",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1028",
+      "properties": {
+        "dealname": "Meridian Stack \u2013 Starter #21",
+        "dealstage": "new_lead",
+        "createdate": "2026-10-15T08:51:09.000Z",
+        "closedate": "2027-01-02T08:51:09.000Z",
+        "last_touch_date": "2026-10-19",
+        "seed_batch": "demo",
+        "plan_tier": "Starter",
+        "billing_cycle": "Monthly",
+        "seats": "4",
+        "amount": "95000",
+        "hs_next_step": "Legal review of MSA",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1029",
+      "properties": {
+        "dealname": "Tidewell Data \u2013 Growth (won)",
+        "dealstage": "closed_won",
+        "createdate": "2026-10-23T08:51:09.000Z",
+        "closedate": "2026-11-14T08:51:09.000Z",
+        "last_touch_date": "2026-11-25",
+        "seed_batch": "demo",
+        "plan_tier": "Growth",
+        "billing_cycle": "Annual",
+        "seats": "17",
+        "amount": "445000",
+        "hs_next_step": "Onboarding",
+        "autopilot_handoff_at": "2026-11-14T08:51:09.000Z",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    },
+    {
+      "id": "1030",
+      "properties": {
+        "dealname": "Cobaltine \u2013 Starter (lost)",
+        "dealstage": "closed_lost",
+        "createdate": "2026-10-31T08:51:09.000Z",
+        "closedate": "2026-10-27T08:51:09.000Z",
+        "last_touch_date": "2026-10-12",
+        "seed_batch": "demo",
+        "plan_tier": "Starter",
+        "billing_cycle": "Monthly",
+        "seats": "8",
+        "amount": "65000",
+        "pipeline": "PIPELINE",
+        "hubspot_owner_id": "1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "revops-autopilot",
+  "private": true,
+  "type": "module",
+  "description": "HubSpot + n8n + Slack automations: pipeline hygiene, demo follow-ups, closed-won handoff.",
+  "scripts": {
+    "build": "node workflows/src/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "fixture": "python3 seed/seed_hubspot.py --dry-run --dump tests/fixtures/seed_deals.json"
+  },
+  "engines": { "node": ">=20" }
+}

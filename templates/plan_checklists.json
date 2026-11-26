@@ -1,0 +1,14 @@
+{
+  "Starter": {
+    "checklist": ["Create workspace", "Send login invite", "Share help docs"],
+    "onboarding_call": false
+  },
+  "Growth": {
+    "checklist": ["Create workspace", "Connect CRM", "Import first list", "30-min onboarding call"],
+    "onboarding_call": true
+  },
+  "Enterprise": {
+    "checklist": ["Create workspace", "SSO / security review", "Connect CRM + data providers", "Kickoff call", "Assign CSM", "Set up shared Slack channel"],
+    "onboarding_call": true
+  }
+}

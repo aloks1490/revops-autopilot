@@ -1,0 +1,103 @@
+# Render Blueprint for n8n on the FREE plan (Singapore).
+# Render → New → Blueprint → point it at this repo (blueprint path: docker/render.yaml).
+# Values marked `sync: false` are prompted for in the Render dashboard; never commit them.
+#
+# Free-plan caveats (see README "Hosting"):
+#  * sleeps after 15 min idle → keep it awake with a cron-job.org ping to /healthz every 10 min,
+#    otherwise the 5-minute polls and the 09:00 digest don't fire.
+#  * filesystem is ephemeral → n8n's database MUST be external (Supabase Postgres below).
+services:
+  - type: web
+    name: revops-autopilot-n8n
+    runtime: image
+    image:
+      url: docker.io/n8nio/n8n:2.49.7
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      # --- n8n core ---
+      - key: N8N_PORT
+        value: "5678"
+      - key: PORT
+        value: "5678"
+      - key: N8N_PROTOCOL
+        value: https
+      - key: N8N_HOST
+        sync: false            # <your-service>.onrender.com
+      - key: WEBHOOK_URL
+        sync: false            # https://<your-service>.onrender.com/
+      - key: N8N_ENCRYPTION_KEY
+        generateValue: true    # generated once; never change it or saved credentials break
+      - key: GENERIC_TIMEZONE
+        value: Asia/Kolkata
+      - key: TZ
+        value: Asia/Kolkata
+      - key: N8N_BLOCK_ENV_ACCESS_IN_NODE
+        value: "false"         # the workflows read config from $env
+      - key: N8N_RUNNERS_ENABLED
+        value: "true"
+      - key: N8N_DIAGNOSTICS_ENABLED
+        value: "false"
+      - key: EXECUTIONS_DATA_PRUNE
+        value: "true"
+      - key: EXECUTIONS_DATA_MAX_AGE
+        value: "168"           # hours; keeps the free Supabase DB small
+      # --- database: Supabase Postgres, own schema ---
+      - key: DB_TYPE
+        value: postgresdb
+      - key: DB_POSTGRESDB_HOST
+        sync: false            # Supabase session-mode pooler host
+      - key: DB_POSTGRESDB_PORT
+        value: "5432"
+      - key: DB_POSTGRESDB_DATABASE
+        value: postgres
+      - key: DB_POSTGRESDB_USER
+        sync: false
+      - key: DB_POSTGRESDB_PASSWORD
+        sync: false
+      - key: DB_POSTGRESDB_SCHEMA
+        value: n8n
+      - key: DB_POSTGRESDB_SSL_ENABLED
+        value: "true"
+      - key: DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED
+        value: "false"
+      # --- workflow config (same names as .env.example) ---
+      - key: HUBSPOT_PORTAL_ID
+        sync: false
+      - key: HUBSPOT_PIPELINE_ID
+        sync: false
+      - key: STAGE_DEMO_DONE
+        sync: false
+      - key: STAGE_CLOSED_WON
+        sync: false
+      - key: STAGE_CLOSED_LOST
+        sync: false
+      - key: SLACK_DIGEST_CHANNEL
+        sync: false
+      - key: SLACK_SALES_CHANNEL
+        sync: false
+      - key: SLACK_NEW_CUSTOMER_CHANNEL
+        sync: false
+      - key: SLACK_ALERTS_CHANNEL
+        sync: false
+      - key: OWNER_SLACK_MAP
+        sync: false
+      - key: CS_OWNER_ID
+        sync: false
+      - key: PROPOSAL_TEMPLATE_DOC_ID
+        sync: false
+      - key: PROPOSALS_FOLDER_ID
+        sync: false
+      - key: LOOM_WALKTHROUGH_URL
+        sync: false
+      - key: AUTOSEND
+        value: "false"
+      - key: INVOICE_MODE
+        value: sheets
+      - key: INVOICES_SHEET_ID
+        sync: false
+      - key: INVOICES_SHEET_GID
+        value: "0"
+      - key: STALE_DAYS
+        value: "14"

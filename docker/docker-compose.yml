@@ -1,0 +1,62 @@
+# Local n8n + Postgres, for building and recording the Loom.
+#   cp .env.example .env   # fill it in
+#   docker compose -f docker/docker-compose.yml --env-file .env up -d
+#   open http://localhost:5678
+# Optional public URL (not needed for polling): add --profile tunnel and set CLOUDFLARE_TUNNEL_TOKEN.
+name: revops-autopilot
+
+services:
+  postgres:
+    image: postgres:16.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: n8n
+      POSTGRES_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:-n8n-local-only}
+      POSTGRES_DB: n8n
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      # Creates automation_runs on first start, so the "Supabase" log works locally too.
+      - ../sql/automation_runs.sql:/docker-entrypoint-initdb.d/01_automation_runs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n8n"]
+      interval: 5s
+      retries: 10
+
+  n8n:
+    image: n8nio/n8n:2.49.7
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    env_file: ../.env
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: "5432"
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:-n8n-local-only}
+      DB_POSTGRESDB_SCHEMA: public
+      DB_POSTGRESDB_SSL_ENABLED: "false"
+      GENERIC_TIMEZONE: Asia/Kolkata
+      TZ: Asia/Kolkata
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_RUNNERS_ENABLED: "true"
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ../workflows:/workflows:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  tunnel:
+    image: cloudflare/cloudflared:2024.12.2
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on: [n8n]
+
+volumes:
+  pg_data:
+  n8n_data:

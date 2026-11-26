@@ -1,0 +1,18 @@
+{
+  "Starter": {
+    "title": "Sample case study: a 5-person agency books 3x more demos",
+    "url": "https://example.com/bitscale-demo/case-study-starter-SAMPLE.pdf"
+  },
+  "Growth": {
+    "title": "Sample case study: a Series A SaaS team cuts research time by 70%",
+    "url": "https://example.com/bitscale-demo/case-study-growth-SAMPLE.pdf"
+  },
+  "Enterprise": {
+    "title": "Sample case study: an enterprise sales org enriches 200k accounts",
+    "url": "https://example.com/bitscale-demo/case-study-enterprise-SAMPLE.pdf"
+  },
+  "default": {
+    "title": "Sample case study",
+    "url": "https://example.com/bitscale-demo/case-study-SAMPLE.pdf"
+  }
+}
