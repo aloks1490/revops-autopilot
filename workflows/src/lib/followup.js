@@ -130,7 +130,7 @@ function buildFollowupContext({ cfg, deal, contact, company, owner, nowMs }) {
       properties: {
         hs_task_subject: `Add a contact to ${vars.deal_name}`,
         hs_task_body: 'The deal reached "Demo done" but has no contact with an email, so Autopilot could not draft the recap. Add a contact, then clear "autopilot_followup_at" on the deal to re-run.',
-        hs_timestamp: String(istAt(nowMs, 0, 18, 0).getTime()),
+        hs_timestamp: String(notPast(istAt(nowMs, 0, 18, 0), nowMs).getTime()),
         hs_task_priority: 'HIGH',
         hs_task_status: 'NOT_STARTED',
         hs_task_type: 'TODO',

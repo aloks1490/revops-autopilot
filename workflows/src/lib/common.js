@@ -17,6 +17,13 @@ function istAt(base, addDays, hour, minute) {
   return new Date(Date.UTC(p.y, p.m, p.day + addDays, hour, minute || 0) - IST_OFFSET_MS);
 }
 
+// Never create a task that is already overdue: a due time in the past
+// becomes one hour from now.
+function notPast(date, nowMs) {
+  const t = new Date(date).getTime();
+  return t > nowMs ? new Date(t) : new Date(nowMs + 60 * 60 * 1000);
+}
+
 function istWeekday(date) {
   return WEEKDAYS[istParts(date).dow];
 }
@@ -125,7 +132,7 @@ function noteRequest(dealId, html, assocTypeId, nowMs) {
 
 // --- exports (stripped when inlined into n8n) ---
 module.exports = {
-  IST_OFFSET_MS, DAY_MS, istParts, istAt, istWeekday, istShortDate, istLongDate, istIsoDate,
+  IST_OFFSET_MS, DAY_MS, istParts, istAt, notPast, istWeekday, istShortDate, istLongDate, istIsoDate,
   toNumber, parseTime, groupIndian, formatINR, formatINRShort, dealUrl, parseJsonEnv,
   firstAssociationId, okJson, hsAssoc, escapeHtml, slackEscape, noteRequest,
 };

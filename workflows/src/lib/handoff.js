@@ -48,7 +48,7 @@ function buildChecklistTasks({ planConfig, planTier, dealId, companyId, companyN
   const assignee = planTier === 'Enterprise' && csOwnerId ? csOwnerId : ownerId;
   return plan.checklist.map((item, i) => {
     const offset = CHECKLIST_DAY_OFFSETS[Math.min(i, CHECKLIST_DAY_OFFSETS.length - 1)];
-    const due = istAt(nowMs, offset, 10, 0);
+    const due = notPast(istAt(nowMs, offset, 10, 0), nowMs);
     const associations = [hsAssoc(dealId, assoc.taskToDeal)];
     if (companyId) associations.push(hsAssoc(companyId, assoc.taskToCompany));
     return {
@@ -114,7 +114,7 @@ function buildHandoff({ cfg, deal, contact, company, owner, nowMs }) {
         properties: {
           hs_task_subject: `Complete handoff fields for ${base.dealName}: ${blockKey}`,
           hs_task_body: `The deal is Closed won but the onboarding handoff is paused until these are filled in: ${blockKey}.`,
-          hs_timestamp: String(istAt(nowMs, 0, 18, 0).getTime()),
+          hs_timestamp: String(notPast(istAt(nowMs, 0, 18, 0), nowMs).getTime()),
           hs_task_priority: 'HIGH',
           hs_task_status: 'NOT_STARTED',
           hs_task_type: 'TODO',

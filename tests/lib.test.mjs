@@ -155,6 +155,20 @@ test('handoff: complete Growth deal', () => {
   assert.match(JSON.stringify(s), /Closed in 23 days/);
 });
 
+test('tasks are never created already overdue', () => {
+  const evening = Date.UTC(2026, 10, 27, 12, 0); // 17:30 IST, after the 10:00 D+0 slot
+  const h = X.buildHandoff({
+    cfg, nowMs: evening, company: null, owner: null,
+    deal: { id: '80', properties: { plan_tier: 'Starter', billing_cycle: 'Monthly', amount: '90000', hubspot_owner_id: '1' } },
+    contact: { id: '9', properties: { email: 'x@y.example.com' } },
+  });
+  assert.equal(Number(h.taskInputs[0].properties.hs_timestamp), evening + 3600000);
+  assert.ok(Number(h.taskInputs[1].properties.hs_timestamp) > evening);
+  const late = Date.UTC(2026, 10, 27, 14, 0); // 19:30 IST, after 18:00
+  const ctx = F.buildFollowupContext({ cfg, deal: { id: '56', properties: {} }, contact: null, company: null, owner: null, nowMs: late });
+  assert.equal(Number(ctx.missingContactTask.properties.hs_timestamp), late + 3600000);
+});
+
 test('handoff: Enterprise tasks go to the CS owner', () => {
   const h = X.buildHandoff({
     cfg,
