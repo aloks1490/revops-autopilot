@@ -59,11 +59,11 @@ You need: Python 3.10+, Node 20+, and accounts for HubSpot (developer), Slack, G
 
 ### 1. HubSpot
 
-1. Create a free HubSpot **developer account**, then a **developer test account** inside it.
-2. In the test account: Settings → Integrations → **Private Apps** → create one with scopes
+1. Create a free HubSpot account, then **Development → Testing → Test Accounts → Create developer test account**. Do the rest inside the test account.
+2. Create an API token. HubSpot stopped allowing new *private apps* in Oct 2026; use a **Service Key** instead (same `pat-…` Bearer token): **Development → Keys → Service keys → Create service key** (some accounts show it under Settings → Integrations → Service Keys). Scopes:
    `crm.objects.deals.read/write`, `crm.objects.companies.read/write`, `crm.objects.contacts.read/write`,
-   `crm.schemas.deals.read/write`, `crm.schemas.companies.write`, `crm.schemas.contacts.write`, `crm.objects.owners.read`
-   (tasks and notes are covered by the object write scopes; add `crm.objects.tasks` / `crm.objects.notes` if your portal lists them separately).
+   `crm.schemas.deals.read/write`, `crm.schemas.companies.write`, `crm.schemas.contacts.write`, `crm.objects.owners.read`,
+   plus any task / note / pipeline scopes your account lists.
 3. `cp .env.example .env` and set `HUBSPOT_TOKEN`.
 4. Run setup and seed:
 
@@ -129,7 +129,7 @@ Create these in n8n (Credentials → New). Names are suggestions; after import, 
 
 | Credential type | Used by | Notes |
 |---|---|---|
-| **Header Auth** | all HubSpot nodes | Name `Authorization`, value `Bearer <private app token>` |
+| **Header Auth** | all HubSpot nodes | Name `Authorization`, value `Bearer <service key>` |
 | **Slack API** | Slack posts | bot token |
 | **Google Drive OAuth2 API** | copy + share proposal | |
 | **Google Docs OAuth2 API** | fill proposal | |
@@ -142,7 +142,9 @@ Create these in n8n (Credentials → New). Names are suggestions; after import, 
 
 1. Workflows → Import from file → each file in `workflows/`.
 2. Assign credentials as above.
-3. Open **WF1, WF2 and WF3** → Settings → **Error workflow** → *WF-ERR — Automation alerts*.
+3. Open **WF1, WF2 and WF3** → Settings → **Error workflow** → *WF-ERR — Automation alerts*, and **activate WF-ERR** (n8n 2.x only runs active workflows as error workflows).
+
+   Or do steps 1–3 with the API: create the credentials in n8n, add `N8N_API_KEY` to `.env`, then `python scripts/n8n_deploy.py` (re-run it after every `npm run build`).
 4. Run WF1 with the manual trigger. Then activate WF1–3.
 
 ## Demo script (Loom, ~3 min)
@@ -163,7 +165,7 @@ To re-record: `python seed/reset.py`, then `python seed/seed_hubspot.py`.
 - **`hygiene_flags` is written for flagged deals only.** A deal that gets fixed keeps its old flags until it's flagged again or cleared by hand.
 - **Stripe mode** creates a draft (`auto_advance=false`) INR invoice with a separate GST 18% line. Draft invoices have no number yet, so the Slack post shows the Stripe invoice ID and the dashboard link.
 - **Search is eventually consistent.** HubSpot search can lag a few seconds behind writes, which the 5-minute poll interval absorbs.
-- All seeded contacts use `.example` email domains, which can't receive mail.
+- All seeded contacts use `*.example.com` email domains (reserved, no real mailboxes), which can't receive mail.
 
 ## Development
 

@@ -1,5 +1,8 @@
 -- Audit log for every Autopilot run. Run once in the Supabase SQL editor
 -- (public schema; n8n's own tables live in the separate "n8n" schema).
+
+-- Schema for n8n's own database tables (Render + Supabase setup).
+create schema if not exists n8n;
 create table if not exists automation_runs (
   id bigint generated always as identity primary key,
   workflow text not null,

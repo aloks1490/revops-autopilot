@@ -137,7 +137,7 @@ def build_plan(now: datetime, demo_email: str | None = None) -> dict:
 
     companies, contacts = [], []
     for name, locale in COMPANIES:
-        domain = f"{slug(name)}.example"  # .example is reserved: mail can't reach real people
+        domain = f"{slug(name)}.example.com"  # example.com is reserved (RFC 2606): mail can't reach real people; HubSpot rejects bare .example
         companies.append({"key": name, "properties": {"name": name, "domain": domain, "seed_batch": SEED_BATCH}})
         n = 0 if name in NO_CONTACT_COMPANIES else 2 if name in TWO_CONTACT_COMPANIES else 1
         for i in range(n):
@@ -287,10 +287,11 @@ def upload(plan: dict) -> None:
     stage_ids = {s["label"]: s["id"] for s in pipeline["stages"]}
     owner_id = env("HUBSPOT_OWNER_ID") or (hs.get("/crm/v3/owners", params={"limit": 1}).get("results") or [{}])[0].get("id")
 
-    existing = hs.search_all("deals", {"filterGroups": [{"filters": [
-        {"propertyName": "seed_batch", "operator": "EQ", "value": SEED_BATCH}]}], "properties": ["dealname"]})
-    if existing:
-        raise SystemExit(f"{len(existing)} seeded deals already exist. Run seed/reset.py first.")
+    tagged = {"filterGroups": [{"filters": [{"propertyName": "seed_batch", "operator": "EQ", "value": SEED_BATCH}]}]}
+    for obj in ("deals", "contacts", "companies"):
+        existing = hs.search_all(obj, dict(tagged, properties=["hs_object_id"]))
+        if existing:
+            raise SystemExit(f"{len(existing)} seeded {obj} already exist. Run seed/reset.py first.")
 
     created = hs.batch("companies", "create", [{"properties": c["properties"]} for c in plan["companies"]])
     company_ids = {r["properties"]["name"]: r["id"] for r in created}
