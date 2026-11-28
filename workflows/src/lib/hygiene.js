@@ -84,14 +84,70 @@ function classifyAll(deals, cfg, nowMs) {
   return [...seen.values()].map((d) => classifyDeal(d, cfg, nowMs)).filter((c) => c.issues.length > 0);
 }
 
-function rankDeals(classified) {
-  return [...classified].sort((a, b) => {
-    if (b.issues.length !== a.issues.length) return b.issues.length - a.issues.length;
-    if (a.amount === null && b.amount === null) return a.name.localeCompare(b.name);
-    if (a.amount === null) return 1;
-    if (b.amount === null) return -1;
-    return b.amount - a.amount;
-  });
+// Stage order from the pipeline definition: an array of HubSpot stages
+// ({ id, label, displayOrder }) or a plain { id: label } map (key order).
+function stageMeta(stages) {
+  const labels = {};
+  let order = [];
+  if (Array.isArray(stages)) {
+    const sorted = stages
+      .map((s, i) => ({ s, i }))
+      .sort((a, b) => (Number(a.s.displayOrder ?? a.i) - Number(b.s.displayOrder ?? b.i)) || a.i - b.i);
+    for (const { s } of sorted) {
+      labels[s.id] = s.label;
+      order.push(String(s.id));
+    }
+  } else if (stages && typeof stages === 'object') {
+    Object.assign(labels, stages);
+    order = Object.keys(stages);
+  }
+  return { labels, order };
+}
+
+const NO_AMOUNT_KEY = '__no_amount__';
+
+// Groups flagged deals into sections, closest to cash first:
+// one section per open stage (latest stage first, highest amount first),
+// then one "Needs an amount" section for deals that can't be valued.
+function groupDeals(classified, stages, cfg) {
+  const { labels, order } = stageMeta(stages);
+  const closed = new Set(((cfg && cfg.closedStageIds) || []).map(String));
+  const known = order.filter((id) => !closed.has(id)).reverse();
+  const extra = [...new Set(classified.map((c) => String(c.stageId || '')))]
+    .filter((id) => !known.includes(id) && !closed.has(id))
+    .sort();
+  const stageIds = [...known, ...extra];
+  const rank = (id) => {
+    const i = stageIds.indexOf(String(id || ''));
+    return i === -1 ? stageIds.length : i;
+  };
+  const byName = (a, b) => a.name.localeCompare(b.name);
+
+  const sections = [];
+  for (const id of stageIds) {
+    const deals = classified
+      .filter((c) => c.amount !== null && String(c.stageId || '') === id)
+      .sort((a, b) => b.amount - a.amount || b.issues.length - a.issues.length || byName(a, b));
+    if (!deals.length) continue;
+    sections.push({
+      key: id,
+      label: labels[id] || id || 'Unknown stage',
+      deals,
+      value: deals.reduce((s, c) => s + c.amount, 0),
+    });
+  }
+  const noAmount = classified
+    .filter((c) => c.amount === null)
+    .sort((a, b) => rank(a.stageId) - rank(b.stageId) || byName(a, b));
+  if (noAmount.length) {
+    sections.push({ key: NO_AMOUNT_KEY, label: 'Needs an amount', deals: noAmount, value: 0 });
+  }
+  return sections;
+}
+
+// Flat list in digest order (every flagged deal, not just the ones shown).
+function rankDeals(classified, stages, cfg) {
+  return groupDeals(classified, stages, cfg).flatMap((s) => s.deals);
 }
 
 function issueText(c, staleDays) {
@@ -115,11 +171,12 @@ function totalsLine(totals) {
 }
 
 // Builds everything WF1 needs downstream from raw search results.
-function buildDigest(deals, cfg, stageLabels, nowMs) {
+function buildDigest(deals, cfg, stages, nowMs) {
   const classified = classifyAll(deals, cfg, nowMs);
-  const ranked = rankDeals(classified);
-  const top = ranked.slice(0, cfg.topN);
-  const rest = ranked.length - top.length;
+  const sections = groupDeals(classified, stages, cfg);
+  const ranked = sections.flatMap((s) => s.deals);
+  const { labels } = stageMeta(stages);
+  const perSection = cfg.digestPerSection || 3;
   const totals = totalsFor(ranked);
   const openValue = ranked.reduce((s, c) => s + (c.amount || 0), 0);
   const title = `🧹 Pipeline hygiene — ${istShortDate(nowMs)}`;
@@ -130,32 +187,49 @@ function buildDigest(deals, cfg, stageLabels, nowMs) {
   const blocks = [
     { type: 'header', text: { type: 'plain_text', text: title, emoji: true } },
     { type: 'section', text: { type: 'mrkdwn', text: summary } },
-    { type: 'divider' },
   ];
-  for (const c of top) {
-    const value = c.amount === null ? 'amount missing' : formatINRShort(c.amount);
-    const stage = stageLabels[c.stageId] || c.stageId || 'unknown stage';
-    blocks.push({
-      type: 'section',
-      text: {
-        type: 'mrkdwn',
-        text: `*${slackEscape(c.name)}* — ${value} · ${slackEscape(stage)}\n⚠ ${issueText(c, cfg.staleDays)}`,
-      },
-      accessory: {
-        type: 'button',
-        text: { type: 'plain_text', text: 'Open in HubSpot' },
-        url: dealUrl(cfg.portalId, c.id),
-        action_id: `open_deal_${c.id}`,
-      },
-    });
-  }
-  const footer = [];
-  if (rest > 0) footer.push(`+${rest} more deal${rest === 1 ? '' : 's'} not shown`);
-  const tl = totalsLine(totals);
-  if (tl) footer.push(tl);
-  if (footer.length) {
+  for (const sec of sections) {
+    const noAmount = sec.key === NO_AMOUNT_KEY;
+    const n = sec.deals.length;
+    const head = noAmount
+      ? `*⚠ ${sec.label}* · ${n} deal${n === 1 ? '' : 's'}`
+      : `*${slackEscape(sec.label)}* · ${n} flagged · ${formatINRShort(sec.value)}`;
     blocks.push({ type: 'divider' });
-    blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: footer.join('\n') }] });
+    blocks.push({ type: 'section', text: { type: 'mrkdwn', text: head } });
+    for (const c of sec.deals.slice(0, perSection)) {
+      let detail;
+      let issues = c.issues;
+      if (noAmount) {
+        detail = slackEscape(labels[c.stageId] || c.stageId || 'unknown stage');
+        const others = issues.filter((i) => i !== 'missing_amount');
+        if (others.length) issues = others;
+      } else {
+        detail = formatINRShort(c.amount);
+      }
+      blocks.push({
+        type: 'section',
+        text: {
+          type: 'mrkdwn',
+          text: `*${slackEscape(c.name)}* — ${detail}\n⚠ ${issueText({ ...c, issues }, cfg.staleDays)}`,
+        },
+        accessory: {
+          type: 'button',
+          text: { type: 'plain_text', text: 'Open in HubSpot' },
+          url: dealUrl(cfg.portalId, c.id),
+          action_id: `open_deal_${c.id}`,
+        },
+      });
+    }
+    const rest = n - Math.min(n, perSection);
+    if (rest > 0) {
+      const where = noAmount ? 'without an amount' : `in ${slackEscape(sec.label)}`;
+      blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `+${rest} more ${where}` }] });
+    }
+  }
+  const tl = totalsLine(totals);
+  if (tl) {
+    blocks.push({ type: 'divider' });
+    blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: tl }] });
   }
 
   const updateInputs = ranked.map((c) => ({
@@ -168,6 +242,7 @@ function buildDigest(deals, cfg, stageLabels, nowMs) {
     openValue,
     totals,
     ranked,
+    sections: sections.map((x) => ({ label: x.label, count: x.deals.length, value: x.value })),
     updateInputs: updateInputs.slice(0, 100),
     slack: {
       text: `${title}: ${ranked.length} deals need attention`,
@@ -180,4 +255,4 @@ function buildDigest(deals, cfg, stageLabels, nowMs) {
 }
 
 // --- exports (stripped when inlined into n8n) ---
-module.exports = { buildHygieneSearch, classifyDeal, classifyAll, rankDeals, totalsFor, totalsLine, buildDigest, HYGIENE_PROPERTIES };
+module.exports = { buildHygieneSearch, classifyDeal, classifyAll, stageMeta, groupDeals, rankDeals, totalsFor, totalsLine, buildDigest, HYGIENE_PROPERTIES };

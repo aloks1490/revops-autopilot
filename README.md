@@ -1,12 +1,12 @@
 # RevOps Autopilot
 
-Three sales-ops automations on **HubSpot + n8n + Slack**, built as a working demo of the Founder's Office (Sales) role:
+Three sales-ops automations on **HubSpot + n8n + Slack** that close the three places a founder-led sales motion usually leaks revenue: stale deals in the CRM, follow-ups that slip after a demo, and a manual handoff once a deal is won.
 
-| # | Workflow | What it does | JD line |
+| # | Workflow | What it does | The leak it closes |
 |---|---|---|---|
-| 1 | **Pipeline hygiene** | Every morning at 09:00 IST, finds open deals with no amount, no close date, an overdue close date, no next step, or no activity in 14 days, and posts a ranked Slack digest. | "CRM systems… data accuracy and pipeline hygiene" |
-| 2 | **Demo done → follow-up** | When a deal reaches *Demo done*: fills a proposal Google Doc, drafts the recap email in Gmail, creates a follow-up task due in 3 days, and pings the owner. | "Sales materials… follow-ups, documentation" |
-| 3 | **Closed won → handoff** | When a deal is won: checks plan/billing fields, creates the onboarding checklist for the plan tier, drafts the invoice (Google Sheets or Stripe test mode), marks the company a customer, and announces it in `#new-customer`. | "Post-payment handover… plan selection, invoicing, and account setup" |
+| 1 | **Pipeline hygiene** | Every morning at 09:00 IST, finds open deals with no amount, no close date, an overdue close date, no next step, or no activity in 14 days, and posts a Slack digest grouped by funnel stage, closest to cash first. | Forecasts built on deals nobody is working |
+| 2 | **Demo done → follow-up** | When a deal reaches *Demo done*: fills a proposal Google Doc, drafts the recap email in Gmail, creates a follow-up task due in 3 days, and pings the owner. | The prospect cools while the recap and proposal wait |
+| 3 | **Closed won → handoff** | When a deal is won: checks plan/billing fields, creates the onboarding checklist for the plan tier, drafts the invoice (Google Sheets or Stripe test mode), marks the company a customer, and announces it in `#new-customer`. | A new customer waits on invoicing and onboarding |
 
 Loom: _add link_
 
@@ -149,7 +149,7 @@ Create these in n8n (Credentials → New). Names are suggestions; after import, 
 
 ## Demo script (Loom, ~3 min)
 
-1. **Hook.** Three jobs from the role, one system, running live.
+1. **Hook.** Three places founder-led sales leaks revenue, one system that closes them, running live.
 2. **WF1.** Show the messy pipeline → run the hygiene check → digest appears in Slack → click through to a flagged deal (its `hygiene_flags` field shows the issues).
 3. **WF2.** Drag **Acme Analytics – Growth** to *Demo done* → within 5 minutes: Gmail draft, filled proposal, task due in 3 days, Slack ping. Drag it away and back: nothing duplicates. Bonus: **Quillstack – Starter** shows the "no contact email" branch.
 4. **WF3.** Mark **Orbit HR – Custom** as won → it's blocked (no plan tier, no billing cycle) with one Slack alert. Fill the fields → the next poll creates the checklist, invoice and `#new-customer` post. **Lumen Ledger – Growth** goes straight through.

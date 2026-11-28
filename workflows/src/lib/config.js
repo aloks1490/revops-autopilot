@@ -17,7 +17,7 @@ function buildConfig(env, assets) {
     closedStageIds,
     staleDays: Number(e.STALE_DAYS || 14),
     staleProperty: e.STALE_PROPERTY || 'last_touch_date',
-    topN: Number(e.DIGEST_TOP_N || 10),
+    digestPerSection: Number(e.DIGEST_PER_SECTION || 3),
     digestChannel: e.SLACK_DIGEST_CHANNEL || e.SLACK_SALES_CHANNEL || '',
     salesChannel: e.SLACK_SALES_CHANNEL || '',
     newCustomerChannel: e.SLACK_NEW_CUSTOMER_CHANNEL || '',
@@ -31,7 +31,6 @@ function buildConfig(env, assets) {
     invoicesSheetTab: e.INVOICES_SHEET_TAB || 'Invoices',
     proposalTemplateId: e.PROPOSAL_TEMPLATE_DOC_ID || '',
     proposalsFolderId: e.PROPOSALS_FOLDER_ID || '',
-    loomUrl: e.LOOM_WALKTHROUGH_URL || '',
     caseStudies: parseJsonEnv(e.CASE_STUDIES_JSON, (assets && assets.caseStudies) || {}),
     planConfig: (assets && assets.planConfig) || {},
     assoc: {

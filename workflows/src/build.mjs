@@ -292,10 +292,9 @@ function buildWf1() {
     libs: ['hygiene'],
     body: `
 const cfg = $('Config').first().json;
-const stageLabels = {};
-for (const s of ($('Get pipeline').first().json.stages || [])) stageLabels[s.id] = s.label;
+const stages = $('Get pipeline').first().json.stages || [];
 const deals = $input.all().flatMap((i) => i.json.results || []);
-const digest = buildDigest(deals, cfg, stageLabels, cfg.nowMs);
+const digest = buildDigest(deals, cfg, stages, cfg.nowMs);
 return [{ json: Object.assign(digest, { channel: cfg.digestChannel }) }];
 `,
   }, pos(4, 0)));

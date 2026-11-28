@@ -108,8 +108,6 @@ services:
         sync: false
       - key: PROPOSALS_FOLDER_ID
         sync: false
-      - key: LOOM_WALKTHROUGH_URL
-        sync: false
       - key: AUTOSEND
         value: "false"
       - key: INVOICE_MODE

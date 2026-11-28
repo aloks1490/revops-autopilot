@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { loadLibs } from '../workflows/src/inline.mjs';
 
 const C = loadLibs(['common'], ['groupIndian', 'formatINR', 'formatINRShort', 'istAt', 'istWeekday', 'istShortDate', 'istIsoDate', 'firstAssociationId', 'okJson']);
-const H = loadLibs(['hygiene'], ['buildHygieneSearch', 'classifyDeal', 'buildDigest', 'rankDeals']);
+const H = loadLibs(['hygiene'], ['buildHygieneSearch', 'classifyDeal', 'buildDigest', 'rankDeals', 'groupDeals']);
 const F = loadLibs(['followup'], ['renderTemplate', 'splitEmailTemplate', 'buildMimeMessage', 'buildFollowupContext', 'buildRecapEmail']);
 const X = loadLibs(['handoff'], ['validateHandoff', 'computeInvoice', 'nextInvoiceNo', 'buildHandoff', 'newCustomerSlack']);
 const CFG = loadLibs(['config'], ['buildConfig']);
@@ -23,6 +23,16 @@ const ENV = {
 const cfg = CFG.buildConfig(ENV, ASSETS);
 // Wed 26 Nov 2026, 09:00 IST
 const NOW = Date.UTC(2026, 10, 26, 3, 30);
+// Pipeline stages as HubSpot returns them (deliberately out of displayOrder).
+const STAGES = [
+  { id: 'demo_done', label: 'Demo done', displayOrder: 2 },
+  { id: 'new_lead', label: 'New lead', displayOrder: 0 },
+  { id: 'discovery', label: 'Discovery call', displayOrder: 1 },
+  { id: 'proposal_sent', label: 'Proposal sent', displayOrder: 3 },
+  { id: 'negotiation', label: 'Negotiation', displayOrder: 4 },
+  { id: 'closed_won', label: 'Closed won', displayOrder: 5 },
+  { id: 'closed_lost', label: 'Closed lost', displayOrder: 6 },
+];
 
 test('Indian currency formatting', () => {
   assert.equal(C.groupIndian(360000), '3,60,000');
@@ -66,22 +76,56 @@ test('WF1 flags every messy seeded deal and none of the clean ones', () => {
   const fx = JSON.parse(fs.readFileSync(new URL('./fixtures/seed_deals.json', import.meta.url)));
   // Search may return the same deal from several filter groups: duplicate it.
   const results = [...fx.results, ...fx.results.slice(7, 12)];
-  const digest = H.buildDigest(results, cfg, {}, fx.generated_at_ms);
+  const digest = H.buildDigest(results, cfg, STAGES, fx.generated_at_ms);
   const flagged = digest.ranked.map((d) => d.id).sort();
   assert.deepEqual(flagged, [...fx.expected_flagged_ids].sort());
   assert.deepEqual(digest.totals, fx.expected_counts);
   assert.equal(digest.updateInputs.length, flagged.length);
-  // top 10 + "+N more" footer, under Slack's 50-block limit
+  // Sections run closest-to-cash first, "Needs an amount" last, empty stages hidden.
+  const order = ['Negotiation', 'Proposal sent', 'Demo done', 'Discovery call', 'New lead', 'Needs an amount'];
+  const labels = digest.sections.map((x) => x.label);
+  assert.deepEqual(labels, order.filter((l) => labels.includes(l)));
+  assert.equal(labels.at(-1), 'Needs an amount');
+  // At most 3 deals per section, "+N more" where cut, under Slack's 50-block limit.
   const dealBlocks = digest.slack.blocks.filter((b) => b.accessory);
-  assert.equal(dealBlocks.length, 10);
-  assert.ok(digest.slack.blocks.length <= 50);
-  assert.match(JSON.stringify(digest.slack.blocks), /\+11 more deals not shown/);
+  assert.equal(dealBlocks.length, digest.sections.reduce((s, x) => s + Math.min(3, x.count), 0));
+  assert.ok(digest.slack.blocks.length <= 50, `blocks ${digest.slack.blocks.length}`);
+  const cut = digest.sections.filter((x) => x.count > 3).length;
+  assert.equal(JSON.stringify(digest.slack.blocks).match(/\+\d+ more (in|without)/g)?.length || 0, cut);
 });
 
-test('ranking: more issues first, then amount, unknown amounts last', () => {
-  const mk = (id, issues, amount) => ({ id, name: id, issues, amount });
-  const ranked = H.rankDeals([mk('a', ['x'], 100), mk('b', ['x', 'y'], null), mk('c', ['x'], null), mk('d', ['x'], 500)]);
-  assert.deepEqual(ranked.map((r) => r.id), ['b', 'd', 'a', 'c']);
+test('grouping: latest stage first, amount desc within stage, no-amount section last', () => {
+  const mk = (id, stageId, amount, issues = ['stale']) => ({ id, name: id, stageId, amount, issues });
+  const deals = [
+    mk('lead-big', 'new_lead', 900000),
+    mk('neg-small', 'negotiation', 100000),
+    mk('neg-big', 'negotiation', 1700000),
+    mk('neg-tie-2', 'negotiation', 100000, ['stale', 'missing_next_step']),
+    mk('demo', 'demo_done', 1000000),
+    mk('noamt-lead', 'new_lead', null, ['missing_amount']),
+    mk('noamt-neg', 'negotiation', null, ['missing_amount']),
+    mk('odd', 'some_new_stage', 50000),
+  ];
+  const sections = H.groupDeals(deals, STAGES, cfg);
+  assert.deepEqual(sections.map((x) => x.label), ['Negotiation', 'Demo done', 'New lead', 'some_new_stage', 'Needs an amount']);
+  assert.deepEqual(sections[0].deals.map((d) => d.id), ['neg-big', 'neg-tie-2', 'neg-small']);
+  assert.equal(sections[0].value, 1900000);
+  assert.deepEqual(sections.at(-1).deals.map((d) => d.id), ['noamt-neg', 'noamt-lead']);
+  assert.deepEqual(H.rankDeals(deals, STAGES, cfg).map((d) => d.id),
+    ['neg-big', 'neg-tie-2', 'neg-small', 'demo', 'lead-big', 'odd', 'noamt-neg', 'noamt-lead']);
+});
+
+test('digest lines: value in stage sections, stage name in the no-amount section', () => {
+  const deal = (id, stage, amount, extra = {}) => ({ id, properties: { dealname: id, dealstage: stage, pipeline: 'PIPELINE', amount, closedate: '2027-01-01', hs_next_step: 'x', last_touch_date: '2026-09-01', ...extra } });
+  const many = [1, 2, 3, 4, 5].map((i) => deal(`Neg ${i}`, 'negotiation', String(i * 100000)));
+  const digest = H.buildDigest([...many, deal('Mystery', 'negotiation', '')], cfg, STAGES, NOW);
+  const text = JSON.stringify(digest.slack.blocks);
+  assert.match(text, /\*Negotiation\* · 5 flagged · ₹15L/);
+  assert.match(text, /\*Neg 5\* — ₹5L/);
+  assert.doesNotMatch(text, /\*Neg 2\*/);
+  assert.match(text, /\+2 more in Negotiation/);
+  assert.match(text, /\*⚠ Needs an amount\* · 1 deal/);
+  assert.match(text, /\*Mystery\* — Negotiation\\n⚠ \d+ days since last activity/);
 });
 
 test('clean pipeline produces the clean message', () => {
@@ -93,7 +137,7 @@ test('clean pipeline produces the clean message', () => {
 test('recap email renders every merge field and encodes as base64url MIME', () => {
   const tpl = fs.readFileSync(new URL('../templates/email_demo_recap.md', import.meta.url), 'utf8');
   const ctx = F.buildFollowupContext({
-    cfg: Object.assign({}, cfg, { loomUrl: 'https://loom.com/x' }),
+    cfg,
     deal: { id: '55', properties: { dealname: 'Acme – Growth', amount: '360000', plan_tier: 'Growth', seats: '15', hubspot_owner_id: '1' } },
     contact: { id: '9', properties: { email: 'priya@acme.example', firstname: 'Priya' } },
     company: { id: '7', properties: { name: 'Acme Analytics' } },
@@ -108,6 +152,7 @@ test('recap email renders every merge field and encodes as base64url MIME', () =
   assert.doesNotMatch(email.subject + email.body, /\{\{/);
   assert.match(email.body, /Hi Priya/);
   assert.match(email.body, /₹3,60,000/);
+  assert.match(email.body, /Pazcare scaled contact enrichment 3-4x: https:\/\/bitscale\.ai\/case-studies\//);
   const mime = Buffer.from(email.raw.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
   assert.match(mime, /^To: priya@acme\.example\r\n/);
   const [, bodyB64] = mime.split('\r\n\r\n');

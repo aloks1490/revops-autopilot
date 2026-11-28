@@ -84,7 +84,6 @@ function buildFollowupContext({ cfg, deal, contact, company, owner, nowMs }) {
     valid_until: validUntil,
     owner_name: ownerName,
     deal_name: p.dealname || companyName,
-    loom_url: cfg.loomUrl,
     case_study_url: (cfg.caseStudies[planTier] || cfg.caseStudies.default || {}).url || '',
     case_study_title: (cfg.caseStudies[planTier] || cfg.caseStudies.default || {}).title || 'Customer story',
   };
