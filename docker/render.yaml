@@ -14,7 +14,8 @@ services:
       url: docker.io/n8nio/n8n:2.49.7
     plan: free
     region: singapore
-    healthCheckPath: /healthz
+    # No healthCheckPath on purpose: on 0.1 CPU, n8n's boot can't answer a health
+    # check within Render's 5 s timeout, so Render kills it mid-boot and loops.
     envVars:
       # --- n8n core ---
       - key: N8N_PORT
@@ -40,9 +41,11 @@ services:
       - key: N8N_DIAGNOSTICS_ENABLED
         value: "false"
       - key: NODE_OPTIONS
-        value: "--max-old-space-size=400"   # heap cap: free plan has 512 MB; Node's default (~256 MB) OOMs on first-boot migrations
+        value: "--max-old-space-size=320 --max-semi-space-size=4"   # measured locally (28 Nov): boot peak ~480 MB vs ~585 MB at 400; 256 OOMs the heap
       - key: N8N_RUNNERS_MAX_OLD_SPACE_SIZE
-        value: "96"   # Code-node task runner heap (MB)
+        value: "48"   # Code-node task runner heap (MB); the runner still idles at ~125 MB RSS
+      - key: N8N_DISABLED_MODULES   # built-in modules this project never uses; each costs boot memory
+        value: insights,external-secrets,community-packages,data-table,oauth-server,mcp,mcp-discovery,mcp-registry,provisioning,breaking-changes,source-control,chat-hub,sso-oidc,sso-saml,scim,ldap,log-streaming,quick-connect,workflow-builder,favorites,redaction,otel,n8n-packages,workflow-reviews,inbox,promotions,agents,agent-evals,skills,instance-ai,knowledge
       - key: N8N_RUNNERS_GRANT_TOKEN_TTL
         value: "120"   # seconds; the free CPU starts the JS runner slower than the 30s default
       - key: N8N_VERSION_NOTIFICATIONS_ENABLED
