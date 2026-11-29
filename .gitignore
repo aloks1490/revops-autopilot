@@ -8,3 +8,7 @@ node_modules/
 
 # personal working notes
 tasklist.md
+
+# Local Claude Code / Notion sync config
+CLAUDE.md
+.claude/
